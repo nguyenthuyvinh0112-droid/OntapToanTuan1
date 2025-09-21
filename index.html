@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Ôn Bài - Cô Thuỳ Vinh</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .author-marquee {
+            text-align: center;
+            font-weight: bold;
+            color: #0056b3;
+            font-size: 1.2em;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .author-marquee p {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 15s linear infinite;
+        }
+        @keyframes marquee {
+            0%   { transform: translate(0, 0); }
+            100% { transform: translate(-200%, 0); }
+        }
+        h1 {
+            text-align: center;
+            color: #d9534f;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background-color: #fafafa;
+        }
+        .question-block p {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .options label {
+            display: block;
+            margin-bottom: 8px;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .options label:hover {
+            background-color: #e9ecef;
+        }
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+        .hint-button {
+            background-color: #5bc0de;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        .hint {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fff3cd;
+            border-left: 5px solid #ffeeba;
+            font-style: italic;
+        }
+        .button-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .btn {
+            background-color: #5cb85c;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin: 5px;
+        }
+        #results-container {
+            display: none;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            background-color: #e6f7ff;
+            text-align: center;
+        }
+        .correct {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .incorrect {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .remark-list {
+            text-align: left;
+            margin-top: 15px;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="author-marquee">
+            <p>Design by cô Thuỳ Vinh</p>
+        </div>
+
+        <h1>BÀI ÔN TẬP TUẦN 1</h1>
+        
+        <form id="quiz-form">
+            <div id="quiz-container"></div>
+            <div class="button-container">
+                <button type="button" class="btn" onclick="submitQuiz()">Nộp bài</button>
+            </div>
+        </form>
+
+        <div id="results-container">
+            <h2 id="score"></h2>
+            <p id="summary"></p>
+            <div id="remarks"></div>
+            <div class="button-container">
+                <button type="button" class="btn" id="review-btn" onclick="reviewQuiz()">Xem lại bài</button>
+                <button type="button" class="btn" id="retry-btn" onclick="retryQuiz()">Làm lại bài</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. Số lớn nhất có ba chữ số khác nhau là:",
+                options: ["999", "987", "998", "100"],
+                answer: "987",
+                hint: "Số lớn nhất thì chữ số hàng trăm phải lớn nhất. Các chữ số phải khác nhau nhé!",
+                remark: "Để tìm số lớn nhất có 3 chữ số khác nhau, em hãy bắt đầu từ chữ số hàng trăm lớn nhất (là 9), sau đó đến chữ số hàng chục lớn nhất còn lại (là 8), và cuối cùng là hàng đơn vị (là 7)."
+            },
+            {
+                question: "2. Tổng của số lớn nhất có 3 chữ số khác nhau và số bé nhất có 2 chữ số khác nhau là:",
+                options: ["987", "997", "999", "989"],
+                answer: "997",
+                hint: "Em hãy tìm 'số lớn nhất có 3 chữ số khác nhau' và 'số bé nhất có 2 chữ số khác nhau' rồi cộng chúng lại.",
+                remark: "Cần xác định đúng hai số hạng: Số lớn nhất có 3 chữ số khác nhau là 987. Số bé nhất có 2 chữ số khác nhau là 10. Tổng là 987 + 10 = 997."
+            },
+            {
+                question: "3. Viết số tiếp theo vào dãy số: 234; 237; 240; ...",
+                options: ["239", "241", "242", "243"],
+                answer: "243",
+                hint: "Em hãy tìm quy luật của dãy số. Số sau hơn số trước mấy đơn vị?",
+                remark: "Quy luật của dãy số là số sau bằng số trước cộng thêm 3 đơn vị (234 + 3 = 237, 237 + 3 = 240). Vậy số tiếp theo là 240 + 3 = 243."
+            },
+            {
+                question: "4. Các số được xếp theo thứ tự từ lớn đến bé là:",
+                options: [
+                    "854; 640; 920; 310; 666",
+                    "920; 854; 666; 640; 310",
+                    "666; 640; 854; 310; 920",
+                    "310; 640; 666; 854; 920"
+                ],
+                answer: "920; 854; 666; 640; 310",
+                hint: "Em hãy so sánh chữ số hàng trăm trước để tìm số lớn nhất, sau đó so sánh tiếp các số còn lại.",
+                remark: "Để sắp xếp từ lớn đến bé, ta so sánh chữ số ở hàng cao nhất trước. Số có chữ số hàng trăm lớn nhất sẽ là số lớn nhất."
+            },
+            {
+                question: "5. Số liền trước của số 180 là:",
+                options: ["181", "182", "179", "79"],
+                answer: "179",
+                hint: "Số liền trước là số đứng ngay phía trước và nhỏ hơn 1 đơn vị.",
+                remark: "Số liền trước của một số là số nhỏ hơn số đó 1 đơn vị. Vậy số liền trước của 180 là 180 - 1 = 179."
+            },
+            {
+                question: "6. Cho 148 < ... < 152. Số tròn chục thích hợp điền vào chỗ chấm là:",
+                options: ["151", "150", "149", "160"],
+                answer: "150",
+                hint: "Số tròn chục là số có chữ số hàng đơn vị là 0. Em hãy tìm số tròn chục nằm giữa 148 và 152.",
+                remark: "Số tròn chục là số có chữ số tận cùng là 0. Trong khoảng từ 148 đến 152, chỉ có số 150 là số tròn chục."
+            },
+            {
+                question: "7. Số gồm 5 chục, 4 trăm và 2 đơn vị là:",
+                options: ["542", "452", "425", "524"],
+                answer: "452",
+                hint: "Hãy viết các chữ số đúng theo thứ tự hàng: trăm, chục, đơn vị.",
+                remark: "Số gồm 4 trăm, 5 chục và 2 đơn vị sẽ viết là 452."
+            },
+            {
+                question: "8. Số chẵn lớn nhất có ba chữ số là:",
+                options: ["998", "986", "978", "900"],
+                answer: "998",
+                hint: "Số chẵn là số có chữ số hàng đơn vị là 0, 2, 4, 6, 8. Em hãy tìm số lớn nhất có 3 chữ số, sau đó xem nó có phải số chẵn không.",
+                remark: "Số lớn nhất có ba chữ số là 999. Đây là số lẻ. Số chẵn lớn nhất phải nhỏ hơn 999 và có chữ số tận cùng là số chẵn. Vậy đó là số 998."
+            },
+            {
+                question: "9. Số “tám trăm tám mươi tư” viết là:",
+                options: ["804", "844", "488", "884"],
+                answer: "884",
+                hint: "Tám trăm là 800, tám mươi là 80, tư là 4. Em ghép chúng lại nhé.",
+                remark: "Số 'tám trăm tám mươi tư' được viết là 884."
+            },
+            {
+                question: "10. Kết quả của phép tính 5 x 8 – 26 là:",
+                options: ["32", "42", "14", "20"],
+                answer: "14",
+                hint: "Thực hiện phép nhân trước, phép trừ sau.",
+                remark: "Trong phép tính có nhân và trừ, ta thực hiện nhân trước: 5 x 8 = 40. Sau đó thực hiện phép trừ: 40 - 26 = 14."
+            },
+            {
+                question: "11. Kết quả của phép tính 18 : 2 + 12 là:",
+                options: ["18", "20", "21", "28"],
+                answer: "21",
+                hint: "Thực hiện phép chia trước, phép cộng sau.",
+                remark: "Trong phép tính có chia và cộng, ta thực hiện chia trước: 18 : 2 = 9. Sau đó thực hiện phép cộng: 9 + 12 = 21."
+            },
+            {
+                question: "12. Có thể thay tổng: 2 + 2 + 2 + 2 thành tích nào sau đây?",
+                options: ["2 × 3", "4 × 2", "2 × 4"],
+                answer: "2 × 4",
+                hint: "Tổng các số hạng giống nhau có thể chuyển thành phép nhân. Số 2 được lấy mấy lần?",
+                remark: "Tổng 2 + 2 + 2 + 2 có 4 số hạng 2. Ta có thể viết gọn thành phép nhân 2 × 4."
+            },
+            {
+                question: "13. Bình có 4 hộp kẹo, mỗi hộp có 5 cây kẹo. Số cây kẹo Bình có tất cả là:",
+                options: ["9 cây kẹo", "16 cây kẹo", "20 cây kẹo", "30 cây kẹo"],
+                answer: "20 cây kẹo",
+                hint: "Để tìm tổng số kẹo, em hãy làm phép tính nhân.",
+                remark: "Để tính tổng số kẹo, ta lấy số kẹo trong một hộp nhân với số hộp: 5 x 4 = 20 cây kẹo."
+            },
+            {
+                question: "14. Có 2 chục học sinh được xếp đều thành 2 hàng. Số học sinh mỗi hàng là:",
+                options: ["7 học sinh", "8 học sinh", "9 học sinh", "10 học sinh"],
+                answer: "10 học sinh",
+                hint: "Đầu tiên, em cần biết '2 chục' là bao nhiêu. Sau đó chia đều cho 2 hàng.",
+                remark: "Hai chục học sinh là 20 học sinh. Xếp đều thành 2 hàng thì mỗi hàng có: 20 : 2 = 10 học sinh."
+            },
+            {
+                question: "15. Hùng học Toán trong 45 phút và học Tiếng Việt trong 35 phút. Hỏi Hùng học Toán nhiều hơn học Tiếng Việt bao nhiêu phút?",
+                options: ["80 phút", "10 phút", "11 phút"],
+                answer: "10 phút",
+                hint: "Để biết nhiều hơn bao nhiêu, em hãy làm phép tính trừ.",
+                remark: "Để tìm thời gian học Toán nhiều hơn, ta lấy thời gian học Toán trừ đi thời gian học Tiếng Việt: 45 - 35 = 10 phút."
+            },
+            {
+                question: "16. Số liền sau của số 589 là:",
+                options: ["588", "591", "590", "587"],
+                answer: "590",
+                hint: "Số liền sau là số đứng ngay phía sau và lớn hơn 1 đơn vị.",
+                remark: "Số liền sau của một số là số lớn hơn số đó 1 đơn vị. Vậy số liền sau của 589 là 589 + 1 = 590."
+            },
+            {
+                question: "17. Số 961 gồm bao nhiêu trăm, chục, đơn vị?",
+                options: [
+                    "1 trăm, 6 chục, 9 đơn vị",
+                    "9 trăm, 6 chục, 1 đơn vị",
+                    "6 trăm, 9 chục, 1 đơn vị",
+                    "9 trăm, 1 chục, 6 đơn vị"
+                ],
+                answer: "9 trăm, 6 chục, 1 đơn vị",
+                hint: "Chữ số đầu tiên bên trái là hàng trăm, tiếp theo là hàng chục, và cuối cùng là hàng đơn vị.",
+                remark: "Số 961 có chữ số 9 ở hàng trăm, chữ số 6 ở hàng chục và chữ số 1 ở hàng đơn vị."
+            },
+            {
+                question: "18. Số 305 đọc là?",
+                options: ["Ba trăm linh lăm", "Ba lẻ năm", "Ba trăm lẻ năm", "Ba trăm linh năm"],
+                answer: "Ba trăm linh năm",
+                hint: "Khi chữ số hàng chục là 0, ta đọc là 'linh' hoặc 'lẻ'.",
+                remark: "Cách đọc đúng của số 305 là 'Ba trăm linh năm'."
+            },
+            {
+                question: "19. Cho 505 ... 550. Dấu thích hợp điền vào chỗ chấm là:",
+                options: [">", "<", "=", "Không so sánh được"],
+                answer: "<",
+                hint: "Khi so sánh hai số có cùng số chữ số, em hãy so sánh từng cặp chữ số ở cùng một hàng, từ trái sang phải.",
+                remark: "Để so sánh 505 và 550, ta thấy chữ số hàng trăm đều là 5. Ta so sánh đến chữ số hàng chục: 0 < 5. Vậy 505 < 550."
+            },
+            {
+                question: "20. Số bé nhất trong các số 586; 624; 426; 568 là:",
+                options: ["824", "586", "426", "568"],
+                answer: "426",
+                hint: "Để tìm số bé nhất, em hãy so sánh chữ số ở hàng trăm của các số.",
+                remark: "Khi so sánh các số, số nào có chữ số hàng trăm bé nhất thì là số bé nhất. Trong các số đã cho, 426 có chữ số hàng trăm là 4, bé nhất."
+            }
+        ];
+
+        let currentQuestions = [];
+        let userAnswers = {};
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function toggleHint(index) {
+            const hint = document.getElementById(`hint-${index}`);
+            if (hint.style.display === "block") {
+                hint.style.display = "none";
+            } else {
+                hint.style.display = "block";
+            }
+        }
+
+        function renderQuiz() {
+            shuffleArray(currentQuestions);
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.innerHTML = '';
+            currentQuestions.forEach((q, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = 'question-block';
+                
+                let optionsHtml = '';
+                q.options.forEach(option => {
+                    optionsHtml += `
+                        <label>
+                            <input type="radio" name="question${index}" value="${option}">
+                            ${option}
+                        </label>
+                    `;
+                });
+
+                questionBlock.innerHTML = `
+                    <p>${q.question}</p>
+                    <div class="options" id="options-${index}">
+                        ${optionsHtml}
+                    </div>
+                    <button type="button" class="hint-button" onclick="toggleHint(${index})">Gợi ý</button>
+                    <div class="hint" id="hint-${index}">${q.hint}</div>
+                `;
+                quizContainer.appendChild(questionBlock);
+            });
+        }
+        
+        function submitQuiz() {
+            let score = 0;
+            let incorrectRemarks = new Set();
+            userAnswers = {};
+
+            currentQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                if (selectedOption) {
+                    userAnswers[q.question] = selectedOption.value;
+                    if (selectedOption.value === q.answer) {
+                        score++;
+                    } else {
+                        incorrectRemarks.add(q.remark);
+                    }
+                } else {
+                    userAnswers[q.question] = null;
+                    incorrectRemarks.add(q.remark);
+                }
+            });
+
+            document.getElementById('quiz-form').style.display = 'none';
+            const resultsContainer = document.getElementById('results-container');
+            resultsContainer.style.display = 'block';
+
+            document.getElementById('score').innerText = `Kết quả của em: ${score} / ${currentQuestions.length}`;
+            
+            let summaryText = '';
+            if (score === currentQuestions.length) {
+                summaryText = '🎉 Xuất sắc! Em đã trả lời đúng tất cả các câu hỏi. Giỏi lắm!';
+            } else {
+                summaryText = `Cố gắng hơn ở lần sau nhé! Em đã trả lời đúng ${score} câu và sai ${currentQuestions.length - score} câu.`;
+            }
+            document.getElementById('summary').innerText = summaryText;
+
+            const remarksDiv = document.getElementById('remarks');
+            remarksDiv.innerHTML = '';
+            if (incorrectRemarks.size > 0) {
+                let remarksHtml = '<h3>Lưu ý các kiến thức em cần xem lại:</h3><ul class="remark-list">';
+                incorrectRemarks.forEach(remark => {
+                    remarksHtml += `<li>${remark}</li>`;
+                });
+                remarksHtml += '</ul>';
+                remarksDiv.innerHTML = remarksHtml;
+            }
+        }
+
+        function reviewQuiz() {
+            document.getElementById('quiz-form').style.display = 'block';
+            document.getElementById('results-container').style.display = 'none';
+            
+            currentQuestions.forEach((q, index) => {
+                const options = document.querySelectorAll(`input[name="question${index}"]`);
+                options.forEach(option => {
+                    option.disabled = true;
+                    const label = option.parentElement;
+                    label.style.pointerEvents = 'none'; // Ngăn chặn click vào label
+                    
+                    const userAnswer = userAnswers[q.question];
+                    
+                    if (option.value === q.answer) {
+                        label.style.backgroundColor = '#d4edda'; // green
+                        label.style.border = '2px solid #28a745';
+                    }
+                    
+                    if (option.value === userAnswer && userAnswer !== q.answer) {
+                        label.style.backgroundColor = '#f8d7da'; // red
+                        label.style.border = '2px solid #dc3545';
+                    }
+                });
+            });
+        }
+
+        function retryQuiz() {
+            userAnswers = {};
+            document.getElementById('quiz-form').style.display = 'block';
+            document.getElementById('results-container').style.display = 'none';
+            currentQuestions = [...quizData];
+            renderQuiz();
+        }
+
+        // Khởi động bài trắc nghiệm khi tải trang
+        window.onload = function() {
+            currentQuestions = [...quizData];
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
